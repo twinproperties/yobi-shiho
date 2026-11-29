@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
     <option value="key2">重要・頻出論点のみ（2回以上出題）</option>
     <option value="key3">頻出論点のみ（3回以上出題・多いほど出やすい）</option>
     <option value="wrong">間違えた肢のみ</option>
-    <option value="unseen">未回答のみ</option>
+    <option value="unseen">未出題のみ（ランダム）</option>
     <option value="favorites">お気に入りのみ</option>
   </select>
   <div style="height:14px"></div>
@@ -151,11 +151,11 @@ const SUBJ_W=Object.fromEntries(SUBJ_META.map(m=>[m[0],m[2]]));
 const SUBJ_ORDER=SUBJ_META.map(m=>m[0]);
 function yearRank(f){const m=f.match(/^(SH|[RSH])(\d+)$/);return m?(m[1]==="H"||m[1]==="SH"?1988:2018)+ +m[2]:0}
 function candidates(){const a=[];for(let n=10;n>=1;n--)a.push("R"+String(n).padStart(2,"0"));for(let n=10;n>=1;n--)a.push("S"+String(n).padStart(2,"0"));for(let n=30;n>=24;n--)a.push("H"+n);a.push("SH30");a.push("SH29");a.push("SH28");a.push("SH27");a.push("SH26");a.push("SH25");a.push("SH24");a.push("SH23");a.push("P01");a.push("T01");return a}
-function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=16";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
+function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=17";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
 function subjName(sid){const x=all.find(x=>x.subject_id===sid);return x?x.subject:sid}
 function init(){
   const subs=SUBJ_ORDER.filter(s=>all.some(x=>x.subject_id===s));
-  $("ver").textContent="v016・"+all.length+"肢";
+  $("ver").textContent="v017・"+all.length+"肢";
   $("subject").innerHTML='<option value="ALL">すべて</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(subjName(s))}</option>`).join("");
   const years=[...new Set(all.map(x=>x.year))];
   $("year").innerHTML='<option value="ALL">すべて</option>'+years.map(y=>`<option>${esc(y)}</option>`).join("");
@@ -203,7 +203,7 @@ function start(){
   const s=$("subject").value,y=$("year").value,m=$("mode").value,r=recs(),f=favs(),n=+$("count").value;
   let rows=all.filter(x=>(s==="ALL"||x.subject_id===s)&&(y==="ALL"||x.year===y));
   if(m==="wrong")rows=rows.filter(x=>r[x.id]&&!r[x.id].last);
-  if(m==="unseen")rows=rows.filter(x=>!r[x.id]);
+  if(m==="unseen"){rows=rows.filter(x=>!r[x.id]);shuffle(rows);if(n>0)rows=rows.slice(0,n)}
   if(m==="favorites")rows=rows.filter(x=>f.includes(x.id));
   if(m==="random"){shuffle(rows);if(n>0)rows=rows.slice(0,n)}
   if(m==="key2"||m==="key3"){rows=rows.filter(x=>x.tn>=(m==="key3"?3:2));if(!rows.length){alert("該当する論点の肢がありません。年度が増えると増えます。");return}}
