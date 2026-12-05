@@ -32,6 +32,7 @@ button:disabled{opacity:.4;cursor:default}
 .branch{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
 .statement{font-size:19px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:14px}
 .expl{white-space:pre-wrap;margin-top:12px;padding:10px 12px;background:#eaf4ff;border:1px solid #b9d6f5;border-radius:10px;font-size:13px;line-height:1.7;color:#173a63}
+.notebody{white-space:pre-wrap;font-size:15px;line-height:1.85;overflow-wrap:anywhere}.noteitem{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 9px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px}.noteitem .subtle{white-space:nowrap}
 .amend{margin-top:12px;padding:10px 12px;background:#fff6df;border:1px solid #efd59a;border-radius:10px;font-size:13px;line-height:1.7;color:#6b4a07}
 .statement .exp{display:block;font-size:12px;color:var(--muted);line-height:1.6}
 .marknote{font-size:12px;color:var(--muted);margin-bottom:12px}
@@ -85,6 +86,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
   <label class="chk" id="weakwrap"><input type="checkbox" id="weak" checked>弱点優先（間違えた肢・未回答を出やすく）</label>
   <div style="height:16px"></div>
   <button id="start" class="primary" style="width:100%">学習開始</button>
+  <button id="shownotes" class="secondary" style="width:100%;margin-top:10px">📒 直前ノート（横断表・まとめ）</button>
   <button id="showstats" class="secondary" style="width:100%;margin-top:10px">科目別の成績を見る</button>
   <button id="showtopics" class="secondary" style="width:100%;margin-top:10px">頻出・重要論点の一覧を見る</button>
   <div class="stats" id="stats"></div>
@@ -97,6 +99,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
     <h2 style="font-size:17px;margin:0 0 4px">頻出・重要論点の一覧</h2>
     <p class="subtle" style="margin:0 0 10px">出題回数が多い順。タップした論点の肢だけを出題します。正答率が低い論点は印が付き、「弱点優先」の出題でも出やすくなります。科目は学習条件の選択に従います。</p>
     <div id="topiclist"></div>
+  </div>
+</section>
+<section id="noteview" class="hidden">
+  <div class="topline"><button id="noteback" class="ghost" style="padding:9px 12px">← 戻る</button><span id="notecrumb" class="subtle"></span></div>
+  <div id="notesubj" class="panel">
+    <h2 style="font-size:17px;margin:0 0 4px">📒 直前ノート</h2>
+    <p class="subtle" style="margin:0 0 12px">これまでの横断表・まとめを科目別に見られます。試験直前の確認用です。</p>
+    <div id="notesubjlist"></div>
+  </div>
+  <div id="notelist" class="panel hidden"></div>
+  <div id="notecard" class="hidden">
+    <div class="panel"><div class="meta"><span id="notepos"></span><span id="notesubjname"></span></div>
+    <h2 id="notetitle" style="font-size:18px;margin:0 0 12px"></h2>
+    <div id="notebody" class="notebody"></div></div>
+    <div class="row"><button id="noteprev" class="secondary">← 前へ</button><button id="notenext" class="primary">次へ →</button></div>
+    <p class="subtle" style="text-align:center;margin-top:12px">※「要確認」と書いた項目は、条文・最新の運用で確認してください。</p>
   </div>
 </section>
 <section id="statsview" class="hidden">
@@ -151,12 +169,12 @@ const SUBJ_META=[["CONST","憲法",1],["ADMIN","行政法",1],["CIVPRO","民事�
 const SUBJ_W=Object.fromEntries(SUBJ_META.map(m=>[m[0],m[2]]));
 const SUBJ_ORDER=SUBJ_META.map(m=>m[0]);
 function yearRank(f){const m=f.match(/^(SH|[RSH])(\d+)$/);return m?(m[1]==="H"||m[1]==="SH"?1988:2018)+ +m[2]:0}
-function candidates(){const a=[];for(let n=10;n>=1;n--)a.push("R"+String(n).padStart(2,"0"));for(let n=10;n>=1;n--)a.push("S"+String(n).padStart(2,"0"));for(let n=30;n>=23;n--)a.push("H"+n);a.push("SH30");a.push("SH29");a.push("SH28");a.push("SH27");a.push("SH26");a.push("SH25");a.push("SH24");a.push("SH23");a.push("P01");a.push("T01");a.push("E01");return a}
-function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=36";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
+function candidates(){const a=[];for(let n=10;n>=1;n--)a.push("R"+String(n).padStart(2,"0"));for(let n=10;n>=1;n--)a.push("S"+String(n).padStart(2,"0"));for(let n=30;n>=23;n--)a.push("H"+n);a.push("SH30");a.push("SH29");a.push("SH28");a.push("SH27");a.push("SH26");a.push("SH25");a.push("SH24");a.push("SH23");a.push("P01");a.push("T01");a.push("E01");a.push("N01");return a}
+function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=38";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
 function subjName(sid){const x=all.find(x=>x.subject_id===sid);return x?x.subject:sid}
 function init(){
   const subs=SUBJ_ORDER.filter(s=>all.some(x=>x.subject_id===s));
-  $("ver").textContent="v036・"+all.length+"肢";
+  $("ver").textContent="v038・"+all.length+"肢";
   $("subject").innerHTML='<option value="ALL">すべて</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(subjName(s))}</option>`).join("");
   const years=[...new Set(all.map(x=>x.year))];
   $("year").innerHTML='<option value="ALL">すべて</option>'+years.map(y=>`<option>${esc(y)}</option>`).join("");
@@ -288,6 +306,38 @@ $("topicback").onclick=()=>{$("topicview").classList.add("hidden");$("setup").cl
 $("showstats").onclick=()=>{drawStatsView();$("setup").classList.add("hidden");$("statsview").classList.remove("hidden")};
 $("statsback").onclick=()=>{$("statsview").classList.add("hidden");$("setup").classList.remove("hidden")};
 $("mode").onchange=()=>{const m=$("mode").value;$("weakwrap").classList.toggle("hidden",!(m==="mix"||m==="key2"||m==="key3"));$("count").parentNode;};
+
+const NOTE_SUBJ=[["REALREG","不動産登記法"],["COMMREG","商業登記法"],["COMM","商法（会社法）"],["DEPOSIT","供託法"],["CIVPRO","民事訴訟法"]];
+let noteList=[],noteIdx=0,noteSid=null;
+function noteShow(id){["notesubj","notelist","notecard"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function drawNoteSubjects(){
+  const N=window.NOTES||[];
+  $("notesubjlist").innerHTML=NOTE_SUBJ.filter(z=>N.some(n=>n.s===z[0])).map(z=>`<div class="noteitem" data-s="${z[0]}"><b>${esc(z[1])}</b><span class="subtle">${N.filter(n=>n.s===z[0]).length}枚 ›</span></div>`).join("")||'<p class="subtle">ノートがありません。</p>';
+  $("notesubjlist").querySelectorAll(".noteitem").forEach(el=>el.onclick=()=>openNoteSubj(el.dataset.s));
+  $("notecrumb").textContent="";noteShow("notesubj");
+}
+function openNoteSubj(sid){
+  noteSid=sid;noteList=(window.NOTES||[]).filter(n=>n.s===sid);
+  const nm=(NOTE_SUBJ.find(z=>z[0]===sid)||[0,sid])[1];
+  $("notelist").innerHTML=`<h2 style="font-size:17px;margin:0 0 4px">${esc(nm)}</h2><p class="subtle" style="margin:0 0 12px">タップするとその表から、前へ／次へでめくれます。</p>`+noteList.map((n,i)=>`<div class="noteitem" data-i="${i}"><span>${esc(n.t)}</span><span class="subtle">›</span></div>`).join("");
+  $("notelist").querySelectorAll(".noteitem").forEach(el=>el.onclick=()=>openNote(+el.dataset.i));
+  $("notecrumb").textContent=nm;noteShow("notelist");
+}
+function openNote(i){
+  noteIdx=i;const n=noteList[i];if(!n)return;
+  $("notepos").textContent=`${i+1} / ${noteList.length}枚`;
+  $("notesubjname").textContent=(NOTE_SUBJ.find(z=>z[0]===noteSid)||[0,""])[1];
+  $("notetitle").textContent=n.t;$("notebody").textContent=n.x;
+  $("noteprev").disabled=i===0;$("noteprev").textContent=i===0?"← 前へ":"← 前へ";$("notenext").disabled=i===noteList.length-1;
+  noteShow("notecard");window.scrollTo(0,0);
+}
+$("shownotes").onclick=()=>{drawNoteSubjects();$("setup").classList.add("hidden");$("noteview").classList.remove("hidden")};
+$("noteback").onclick=()=>{
+  if(!$("notecard").classList.contains("hidden")){noteShow("notelist");return}
+  if(!$("notelist").classList.contains("hidden")){drawNoteSubjects();return}
+  $("noteview").classList.add("hidden");$("setup").classList.remove("hidden")};
+$("noteprev").onclick=()=>{if(noteIdx>0)openNote(noteIdx-1)};
+$("notenext").onclick=()=>{if(noteIdx<noteList.length-1)openNote(noteIdx+1)};
 $("maru").onclick=()=>answer("○");
 $("batsu").onclick=()=>answer("×");
 $("peek").onclick=()=>showResult(deck[index],null);
