@@ -32,7 +32,7 @@ button:disabled{opacity:.4;cursor:default}
 .branch{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
 .statement{font-size:19px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:14px}
 .expl{white-space:pre-wrap;margin-top:12px;padding:10px 12px;background:#eaf4ff;border:1px solid #b9d6f5;border-radius:10px;font-size:13px;line-height:1.7;color:#173a63}
-.notebody{white-space:pre-wrap;font-size:15px;line-height:1.85;overflow-wrap:anywhere}.noteitem{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 9px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px}.noteitem .subtle{white-space:nowrap}
+.hn{color:#1d4ed8;font-weight:700;background:#dbeafe;border-radius:4px;padding:0 3px}.hx{color:#b91c1c;font-weight:700;background:#fee2e2;border-radius:4px;padding:0 3px}.hq{color:#92400e;background:#fef3c7;border-radius:4px;padding:0 3px}.hot{display:inline-block;font-size:12px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:1px 8px;margin-left:6px}.legend{font-size:12px;color:#64748b;margin:0 0 10px}.notebody{white-space:pre-wrap;font-size:15px;line-height:1.85;overflow-wrap:anywhere}.noteitem{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 9px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px}.noteitem .subtle{white-space:nowrap}
 .amend{margin-top:12px;padding:10px 12px;background:#fff6df;border:1px solid #efd59a;border-radius:10px;font-size:13px;line-height:1.7;color:#6b4a07}
 .statement .exp{display:block;font-size:12px;color:var(--muted);line-height:1.6}
 .marknote{font-size:12px;color:var(--muted);margin-bottom:12px}
@@ -112,7 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
   <div id="notecard" class="hidden">
     <div class="panel"><div class="meta"><span id="notepos"></span><span id="notesubjname"></span></div>
     <h2 id="notetitle" style="font-size:18px;margin:0 0 12px"></h2>
-    <div id="notebody" class="notebody"></div></div>
+    <div style="text-align:right;margin:-4px 0 6px"><button id="notecompact" class="secondary" style="width:auto;padding:4px 12px;font-size:13px">⚡要点だけ</button></div><div id="notelegend" class="legend"></div><div id="notebody" class="notebody"></div></div>
     <div class="row"><button id="noteprev" class="secondary">← 前へ</button><button id="notenext" class="primary">次へ →</button></div>
     <p class="subtle" style="text-align:center;margin-top:12px">※「要確認」と書いた項目は、条文・最新の運用で確認してください。</p>
   </div>
@@ -170,11 +170,11 @@ const SUBJ_W=Object.fromEntries(SUBJ_META.map(m=>[m[0],m[2]]));
 const SUBJ_ORDER=SUBJ_META.map(m=>m[0]);
 function yearRank(f){const m=f.match(/^(SH|[RSH])(\d+)$/);return m?(m[1]==="H"||m[1]==="SH"?1988:2018)+ +m[2]:0}
 function candidates(){const a=[];for(let n=10;n>=1;n--)a.push("R"+String(n).padStart(2,"0"));for(let n=10;n>=1;n--)a.push("S"+String(n).padStart(2,"0"));for(let n=30;n>=23;n--)a.push("H"+n);a.push("SH30");a.push("SH29");a.push("SH28");a.push("SH27");a.push("SH26");a.push("SH25");a.push("SH24");a.push("SH23");a.push("P01");a.push("T01");a.push("E01");a.push("N01");return a}
-function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=38";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
+function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=46";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
 function subjName(sid){const x=all.find(x=>x.subject_id===sid);return x?x.subject:sid}
 function init(){
   const subs=SUBJ_ORDER.filter(s=>all.some(x=>x.subject_id===s));
-  $("ver").textContent="v038・"+all.length+"肢";
+  $("ver").textContent="v046・"+all.length+"肢";
   $("subject").innerHTML='<option value="ALL">すべて</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(subjName(s))}</option>`).join("");
   const years=[...new Set(all.map(x=>x.year))];
   $("year").innerHTML='<option value="ALL">すべて</option>'+years.map(y=>`<option>${esc(y)}</option>`).join("");
@@ -307,8 +307,18 @@ $("showstats").onclick=()=>{drawStatsView();$("setup").classList.add("hidden");$
 $("statsback").onclick=()=>{$("statsview").classList.add("hidden");$("setup").classList.remove("hidden")};
 $("mode").onchange=()=>{const m=$("mode").value;$("weakwrap").classList.toggle("hidden",!(m==="mix"||m==="key2"||m==="key3"));$("count").parentNode;};
 
-const NOTE_SUBJ=[["REALREG","不動産登記法"],["COMMREG","商業登記法"],["COMM","商法（会社法）"],["DEPOSIT","供託法"],["CIVPRO","民事訴訟法"]];
+const NOTE_SUBJ=[["REALREG","不動産登記法"],["COMMREG","商業登記法"],["COMM","商法（会社法）"],["DEPOSIT","供託法"],["CIVPRO","民事訴訟法"],["CIVIL","民法"],["CIVPRESV","民事保全法"],["CIVEXEC","民事執行法"]];
 let noteList=[],noteIdx=0,noteSid=null;
+var noteCompact=false;
+function compactText(x){return x.split("\n").filter(l=>/(\d|不可|できない|不要|要しない|認められない|禁止|要確認|のみ|限る)/.test(l)).join("\n")}
+function allView(){const L=noteList.slice().sort((a,b)=>(b.n||0)-(a.n||0));const nm=(NOTE_SUBJ.find(z=>z[0]===noteSid)||[0,noteSid])[1];
+ $("notelist").innerHTML=`<p><button class="secondary" id="allback" style="width:auto;padding:6px 14px">← 表の一覧へ</button></p><h2 style="font-size:17px;margin:0 0 4px">⚡ ${esc(nm)}：要点だけ一気読み</h2><p class="legend">頻出順。青=数字・期限／赤=ひっかけ／橙=要確認</p>`+L.map(n=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(n.t)}</b>${hotMark(n)?`<span class="hot">${hotMark(n)}</span>`:""}<div class="notebody" style="font-size:14px">${hl(compactText(n.x))}</div></div>`).join("");
+ $("allback").onclick=()=>openNoteSubj(noteSid);window.scrollTo(0,0)}
+function hotMark(n){const c=n.n||0;return c>=100?"★★★":c>=40?"★★":c>=1?"★":""}
+function hl(t){let h=esc(t);
+ h=h.replace(/(不可|できない|不要|要しない|認められない|禁止|してはならない|は不可|できず)/g,'<span class="hx">$1</span>');
+ h=h.replace(/(\d+(?:[.,]\d+)?(?:か月|ヶ月|年|週間|日|時間|％|%|円|分の\d+)(?:以内|以上|超|前|後)?|\d+条(?:の\d+)?(?:第?\d+項)?(?:ただし書)?)/g,'<span class="hn">$1</span>');
+ h=h.replace(/(要確認)/g,'<span class="hq">$1</span>');return h}
 function noteShow(id){["notesubj","notelist","notecard"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function drawNoteSubjects(){
   const N=window.NOTES||[];
@@ -319,18 +329,20 @@ function drawNoteSubjects(){
 function openNoteSubj(sid){
   noteSid=sid;noteList=(window.NOTES||[]).filter(n=>n.s===sid);
   const nm=(NOTE_SUBJ.find(z=>z[0]===sid)||[0,sid])[1];
-  $("notelist").innerHTML=`<h2 style="font-size:17px;margin:0 0 4px">${esc(nm)}</h2><p class="subtle" style="margin:0 0 12px">タップするとその表から、前へ／次へでめくれます。</p>`+noteList.map((n,i)=>`<div class="noteitem" data-i="${i}"><span>${esc(n.t)}</span><span class="subtle">›</span></div>`).join("");
-  $("notelist").querySelectorAll(".noteitem").forEach(el=>el.onclick=()=>openNote(+el.dataset.i));
+  $("notelist").innerHTML=`<h2 style="font-size:17px;margin:0 0 4px">${esc(nm)}</h2><p class="subtle" style="margin:0 0 12px">タップするとその表から、前へ／次へでめくれます。</p><div class="noteitem" id="allbtn" style="background:#fef3c7"><b>⚡ 要点だけ一気読み（頻出順・全${noteList.length}枚）</b><span class="subtle">›</span></div>`+noteList.map((n,i)=>`<div class="noteitem" data-i="${i}"><span>${esc(n.t)}${hotMark(n)?`<span class="hot">${hotMark(n)}</span>`:""}</span><span class="subtle">›</span></div>`).join("");
+  $("notelist").querySelectorAll(".noteitem[data-i]").forEach(el=>el.onclick=()=>openNote(+el.dataset.i));
+  $("allbtn").onclick=allView;
   $("notecrumb").textContent=nm;noteShow("notelist");
 }
 function openNote(i){
   noteIdx=i;const n=noteList[i];if(!n)return;
   $("notepos").textContent=`${i+1} / ${noteList.length}枚`;
   $("notesubjname").textContent=(NOTE_SUBJ.find(z=>z[0]===noteSid)||[0,""])[1];
-  $("notetitle").textContent=n.t;$("notebody").textContent=n.x;
+  $("notetitle").innerHTML=esc(n.t)+(hotMark(n)?`<span class="hot">${hotMark(n)} 過去問${n.n}肢で関連</span>`:"");$("notebody").innerHTML=hl(noteCompact?compactText(n.x):n.x);$("notecompact").textContent=noteCompact?"全文に戻す":"⚡要点だけ";$("notelegend").innerHTML='<span class="hn">青</span>数字・期限 <span class="hx">赤</span>ひっかけ（不可・不要） <span class="hq">橙</span>要確認 ／ ★は過去問での出題の多さ';
   $("noteprev").disabled=i===0;$("noteprev").textContent=i===0?"← 前へ":"← 前へ";$("notenext").disabled=i===noteList.length-1;
   noteShow("notecard");window.scrollTo(0,0);
 }
+$("notecompact").onclick=()=>{noteCompact=!noteCompact;openNote(noteIdx)};
 $("shownotes").onclick=()=>{drawNoteSubjects();$("setup").classList.add("hidden");$("noteview").classList.remove("hidden")};
 $("noteback").onclick=()=>{
   if(!$("notecard").classList.contains("hidden")){noteShow("notelist");return}
