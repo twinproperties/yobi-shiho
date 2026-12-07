@@ -31,7 +31,18 @@ button:disabled{opacity:.4;cursor:default}
 .stemtoggle{font-size:12px;color:var(--navy);background:none;padding:0 0 10px;border-radius:0;font-weight:600}
 .branch{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
 .statement{font-size:19px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:14px}
-.expl{white-space:pre-wrap;margin-top:12px;padding:10px 12px;background:#eaf4ff;border:1px solid #b9d6f5;border-radius:10px;font-size:13px;line-height:1.7;color:#173a63}
+.expl{margin-top:12px;padding:10px 12px;background:#eaf4ff;border:1px solid #b9d6f5;border-radius:10px;font-size:13px;line-height:1.7;color:#173a63}
+.expl .explh{white-space:pre-wrap;margin-top:6px}
+.expl .explt{margin-top:10px;white-space:normal}
+.expl .et{font-weight:700;margin:10px 0 4px;color:#0b3a6b;border-left:4px solid #2563eb;padding-left:6px}
+.expl .etw{white-space:pre-wrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.expl table.nt{border-collapse:collapse;background:#fff;font-size:12.5px;min-width:100%}
+.expl table.nt th{background:#dbeafe;color:#0b3a6b}
+.expl table.nt th,.expl table.nt td{border:1px solid #b9d6f5;padding:4px 6px;vertical-align:top}
+.expl table.nt td:first-child{font-weight:700;background:#f1f7ff;white-space:nowrap}
+.expl table.nt tr.hit td{background:#fef08a}
+.expl table.nt tr.hit td:first-child{background:#fde047;box-shadow:inset 4px 0 0 #f59e0b}
+
 .term{display:inline-block;border:1.5px solid #334155;border-radius:6px;padding:0 6px;font-weight:700;background:#fff;margin:1px 2px 1px 0}.sec{display:inline-block;color:#fff;background:#334155;border-radius:6px;padding:0 8px;margin:4px 0}table.nt{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0;white-space:normal}table.nt th,table.nt td{border:1px solid #cbd5e1;padding:4px 6px;vertical-align:top;text-align:left}table.nt th{background:#e2e8f0;font-weight:700}table.nt td:first-child{font-weight:700;background:#f8fafc}.hn{color:#1d4ed8;font-weight:700;background:#dbeafe;border-radius:4px;padding:0 3px}.hx{color:#b91c1c;font-weight:700;background:#fee2e2;border-radius:4px;padding:0 3px}.hq{color:#92400e;background:#fef3c7;border-radius:4px;padding:0 3px}.hot{display:inline-block;font-size:12px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:1px 8px;margin-left:6px}.legend{font-size:12px;color:#64748b;margin:0 0 10px}.notebody{white-space:pre-wrap;font-size:15px;line-height:1.85;overflow-wrap:anywhere}.noteitem{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 0 9px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:8px}.noteitem .subtle{white-space:nowrap}
 .amend{margin-top:12px;padding:10px 12px;background:#fff6df;border:1px solid #efd59a;border-radius:10px;font-size:13px;line-height:1.7;color:#6b4a07}
 .statement .exp{display:block;font-size:12px;color:var(--muted);line-height:1.6}
@@ -170,11 +181,11 @@ const SUBJ_W=Object.fromEntries(SUBJ_META.map(m=>[m[0],m[2]]));
 const SUBJ_ORDER=SUBJ_META.map(m=>m[0]);
 function yearRank(f){const m=f.match(/^(SH|[RSH])(\d+)$/);return m?(m[1]==="H"||m[1]==="SH"?1988:2018)+ +m[2]:0}
 function candidates(){const a=[];for(let n=10;n>=1;n--)a.push("R"+String(n).padStart(2,"0"));for(let n=10;n>=1;n--)a.push("S"+String(n).padStart(2,"0"));for(let n=30;n>=23;n--)a.push("H"+n);a.push("SH30");a.push("SH29");a.push("SH28");a.push("SH27");a.push("SH26");a.push("SH25");a.push("SH24");a.push("SH23");a.push("P01");a.push("T01");a.push("E01");a.push("N01");return a}
-function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=58";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
+function loadYear(name){return new Promise(res=>{const s=document.createElement("script");s.src="data/"+name+".js?v=60";s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
 function subjName(sid){const x=all.find(x=>x.subject_id===sid);return x?x.subject:sid}
 function init(){
   const subs=SUBJ_ORDER.filter(s=>all.some(x=>x.subject_id===s));
-  $("ver").textContent="v058・"+all.length+"肢";
+  $("ver").textContent="v060・"+all.length+"肢";
   $("subject").innerHTML='<option value="ALL">すべて</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(subjName(s))}</option>`).join("");
   const years=[...new Set(all.map(x=>x.year))];
   $("year").innerHTML='<option value="ALL">すべて</option>'+years.map(y=>`<option>${esc(y)}</option>`).join("");
@@ -282,7 +293,7 @@ function showResult(x,pick){
   el.className="result "+(ok===null?"":ok?"ok":"ng");
   el.innerHTML=`<div class="head">${head}${pick?`（あなた：${esc(pick)}）`:""}</div>
   <div class="big ${x.answer==="○"?"correct":"wrong"}">${esc(x.answer)}</div>
-  <div class="sub">この問題の正解：${esc(x.official_answer||"－")}${x.full_answer?`<br>空欄の正解：${esc(x.full_answer)}`:""}<br>出典：${esc(x.status)}</div>`+(x.amend?`<div class="amend">⚠ 法改正メモ${x.old_answer?`（出題当時の正解：${esc(x.old_answer)}　→　現行法：${esc(x.answer)}）`:""}<br>${esc(x.amend)}</div>`:"")+(window.EXPL&&window.EXPL[x.id]?`<div class="expl">💡 論点解説<br>${esc(window.EXPL[x.id])}</div>`:"");
+  <div class="sub">この問題の正解：${esc(x.official_answer||"－")}${x.full_answer?`<br>空欄の正解：${esc(x.full_answer)}`:""}<br>出典：${esc(x.status)}</div>`+(x.amend?`<div class="amend">⚠ 法改正メモ${x.old_answer?`（出題当時の正解：${esc(x.old_answer)}　→　現行法：${esc(x.answer)}）`:""}<br>${esc(x.amend)}</div>`:"")+(window.EXPL&&window.EXPL[x.id]?explHtml(window.EXPL[x.id],x.statement):"");
   if(x.tn>=2){const g=(window.TGROUP||{})[x.tg];el.insertAdjacentHTML("beforeend",`<div class="sub" style="margin-top:8px">📌 この論点は過去 <b>${x.tn}回</b> 出題（${esc(g.ex.join("・"))}）</div>`)}
   $("judge").classList.add("hidden");$("peek").classList.add("hidden");
   state="shown";
@@ -321,6 +332,14 @@ function top20(){const nm=(NOTE_SUBJ.find(z=>z[0]===noteSid)||[0,noteSid])[1];
  const pick=[];let r=0;while(pick.length<20&&r<6){pools.forEach(p=>{if(pick.length<20&&p.ls[r])pick.push({t:p.n.t,l:p.ls[r].l})});r++}
  $("notelist").innerHTML=`<p><button class="secondary" id="allback" style="width:auto;padding:6px 14px">← 表の一覧へ</button></p><h2 style="font-size:17px;margin:0 0 4px">🔥 ${esc(nm)}：超頻出20</h2><p class="legend">出題の多い表から、数字・ひっかけを含む行を選抜。青=数字／赤=ひっかけ／橙=要確認</p>`+pick.map((p,i)=>`<div style="border-top:1px solid var(--line);padding:8px 0"><div class="subtle" style="font-size:12px">${i+1}. ${esc(p.t)}</div><div class="notebody" style="font-size:14px">${hl(p.l)}</div></div>`).join("");
  $("allback").onclick=()=>openNoteSubj(noteSid);window.scrollTo(0,0)}
+function explHtml(e,st){const k=e.indexOf("\n§§\n");const head=k<0?e:e.slice(0,k),rest=k<0?"":e.slice(k+4);
+ let h='<div class="expl"><b>💡 論点解説</b><div class="explh">'+hlOld(head)+'</div>';
+ if(rest){h+='<div class="explt">'+rest.split(/\n\n(?=📊)/).map(n=>{const ls=n.split("\n"),ti=(ls[0]||"").replace(/^📊(横断表|まとめ)：/,"");
+  let b=hl(ls.slice(1).join("\n"));
+  b=b.replace(/<tr>(<td>[\s\S]*?<\/tr>)/g,(m,r)=>{const c0=(r.match(/^<td>([\s\S]*?)<\/td>/)||[0,""])[1].replace(/<[^>]+>/g,"");
+   const toks=c0.split(/[・／\/（）()、，,\s]+/).filter(t=>t.length>=2);return toks.some(t=>(st||"").includes(t))?'<tr class="hit">'+r:m});
+  return '<div class="et">📊 '+esc(ti)+'</div><div class="etw">'+b+'</div>'}).join("")+'</div>'}
+ return h+'</div>'}
 function hotMark(n){const c=n.n||0;return c>=100?"★★★":c>=40?"★★":c>=1?"★":""}
 function hlOld(t){let h=esc(t).split("\n").map(l=>l.replace(/^(・)([^：\n]{1,22})：/,'$1<span class="term">$2</span>：').replace(/^【([^】\n]{1,20})】/,'<b class="sec">【$1】</b>')).join("\n");
  h=h.replace(/(不可|できない|不要|要しない|認められない|禁止|してはならない|は不可|できず)/g,'<span class="hx">$1</span>');
